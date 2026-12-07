@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monterasu Reborn</title>
+  <meta name="description" content="Monterasu Reborn: a NeoForge 1.21.1 modpack. Download and install guide.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚙️</text></svg>">
+  <style>
+    :root {
+      --bg: #f7f5f2; --card: #ffffff; --text: #1f1d1a; --muted: #6b665e; --border: #e4e0d9; --accent: #c2410c;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #161514; --card: #201f1d; --text: #eeebe6; --muted: #a39d93; --border: #34322e; --accent: #fb923c; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.55; }
+    main { max-width: 720px; margin: 0 auto; padding: 56px 16px; }
+    h1 { margin: 0 0 4px; font-size: 2rem; letter-spacing: -0.01em; }
+    h2 { font-size: 1.15rem; margin: 36px 0 10px; }
+    .tagline { margin: 0 0 28px; color: var(--muted); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    .download { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; justify-content: space-between; }
+    .btn { display: inline-block; background: var(--accent); color: #fff; text-decoration: none; font-weight: 600;
+           padding: 12px 20px; border-radius: 10px; }
+    .btn:hover { filter: brightness(1.08); }
+    .meta { color: var(--muted); font-size: 0.92rem; }
+    ol { padding-left: 1.3em; margin: 0; }
+    ol li { margin: 6px 0; }
+    code { background: var(--border); padding: 1px 5px; border-radius: 4px; font-size: 0.92em; }
+    .notes { white-space: pre-wrap; font-size: 0.95rem; margin: 8px 0 0; }
+    a { color: var(--accent); }
+    footer { margin-top: 48px; color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Monterasu Reborn</h1>
+  <p class="tagline">Our NeoForge 1.21.1 modpack: All the Mods 10 Aeronautics plus the Monterasu Works mods.</p>
+
+  <div class="card download">
+    <div>
+      <strong id="version">Latest version</strong>
+      <div class="meta" id="date">Minecraft 1.21.1 · NeoForge · about 150 MB</div>
+    </div>
+    <a class="btn" href="https://github.com/Candlebird/monterasu-reborn/releases/latest/download/Monterasu-Reborn.zip">Download the pack</a>
+  </div>
+
+  <h2>Install (first time)</h2>
+  <div class="card">
+    <ol>
+      <li>Install the <a href="https://www.curseforge.com/download/app">CurseForge app</a> if you don't have it.</li>
+      <li>Download the pack with the button above. Don't unzip it.</li>
+      <li>In CurseForge open <strong>Minecraft</strong>, click <strong>Create Custom Profile</strong>, then the small
+          <strong>import</strong> link, and pick the zip. CurseForge downloads about 410 mods, which takes a few minutes.</li>
+      <li>Give Minecraft enough memory: <strong>Settings &gt; Minecraft &gt; Java Settings &gt; Allocated Memory</strong>,
+          at least <strong>8 GB</strong>. With less, the game stutters or crashes.</li>
+      <li>Press <strong>Play</strong>, then <strong>Multiplayer &gt; Add Server</strong> with the address from the group chat.</li>
+    </ol>
+  </div>
+
+  <h2>Updating</h2>
+  <div class="card">
+    <ol>
+      <li>When there's a new version, download it again from this page (same button).</li>
+      <li>Import it the same way. It makes a new profile; delete the old one afterwards. Your progress lives on the
+          server, so nothing is lost.</li>
+      <li>To keep your keybinds and video settings, copy <code>options.txt</code> from the old profile's folder into the
+          new one before deleting it (right-click a profile &gt; <strong>Open Folder</strong>).</li>
+    </ol>
+    <p class="meta">If joining says the mods don't match the server, you're on an old version: update.</p>
+  </div>
+
+  <h2>What's new</h2>
+  <div class="card">
+    <div id="changelog" class="meta">See the <a href="https://github.com/Candlebird/monterasu-reborn/releases">release notes</a>.</div>
+  </div>
+
+  <footer>Hosted by Candlebird · <a href="https://candlebird.github.io/">more projects</a></footer>
+</main>
+<script>
+  // Show the newest release's version and notes (the download button works without this).
+  fetch('https://api.github.com/repos/Candlebird/monterasu-reborn/releases/latest')
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(rel => {
+      document.getElementById('version').textContent = 'Version ' + rel.tag_name.replace(/^v/, '');
+      const asset = (rel.assets || []).find(a => a.name === 'Monterasu-Reborn.zip');
+      const size = asset ? ' · ' + Math.round(asset.size / 1e6) + ' MB' : '';
+      document.getElementById('date').textContent = 'Released ' + new Date(rel.published_at).toLocaleDateString() + ' · Minecraft 1.21.1 · NeoForge' + size;
+      if (rel.body) {
+        const el = document.getElementById('changelog');
+        el.className = '';
+        const p = document.createElement('p'); p.className = 'notes'; p.textContent = rel.body;
+        el.replaceChildren(p);
+      }
+    })
+    .catch(() => {});
+</script>
+</body>
+</html>
