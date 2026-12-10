@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Ask the Archivist · Monterasu Reborn</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚙️</text></svg>">
+  <style>
+    :root { --bg: #f7f5f2; --card: #ffffff; --text: #1f1d1a; --muted: #6b665e; --border: #e4e0d9; --accent: #c2410c; --on: #ffffff; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #161514; --card: #201f1d; --text: #eeebe6; --muted: #a39d93; --border: #34322e; --accent: #fb923c; --on: #1f1d1a; }
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.55; }
+    main { max-width: 720px; margin: 0 auto; padding: 40px 16px 24px; }
+    h1 { margin: 12px 0 4px; font-size: 1.8rem; letter-spacing: -0.01em; }
+    .meta { color: var(--muted); font-size: 0.92rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin: 16px 0; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    input, select, button { font: inherit; color: inherit; border-radius: 10px; border: 1px solid var(--border); padding: 10px 12px; background: var(--bg); min-height: 44px; }
+    .row input { flex: 1 1 14rem; min-width: 0; }
+    button { background: var(--accent); color: var(--on); border-color: var(--accent); font-weight: 600; cursor: pointer; white-space: nowrap; }
+    button:disabled { opacity: .55; cursor: default; }
+    button.plain { background: none; border: 0; color: var(--accent); padding: 0; min-height: 0; font-weight: 400; text-decoration: underline; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    label { display: block; margin-bottom: 6px; }
+    .q { font-weight: 600; overflow-wrap: anywhere; }
+    .a { white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0 0; }
+    .card .meta { margin: 10px 0 0; }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+<main>
+  <a href="index.html">&larr; Monterasu Reborn</a>
+  <h1>Ask the Archivist</h1>
+  <p class="meta">The same Archivist as in the game, answering from the running server.</p>
+
+  <form class="card" id="login">
+    <label for="pass">Password</label>
+    <div class="row"><input id="pass" type="password" autocomplete="current-password" required><button>Open</button></div>
+    <p class="meta">It stays in this browser.</p>
+  </form>
+
+  <form class="card" id="ask" hidden>
+    <label for="q">Your question</label>
+    <div class="row"><input id="q" maxlength="256" autocomplete="off" required placeholder="How do I get melon seeds?"><button id="go">Ask</button></div>
+    <p class="meta"><label for="era" style="display:inline">Answer as if I'm in the era</label>
+      <select id="era"><option value="1">Copper</option><option value="2">Brass</option><option value="3">Steel</option><option value="4">Osmium</option>
+        <option value="5">Refined</option><option value="6">Allthemodium</option><option value="7">Vibranium</option><option value="8">Unobtainium</option></select></p>
+  </form>
+
+  <div id="log" aria-live="polite"></div>
+  <p id="out" hidden><button class="plain" id="forget">Forget the password on this device</button></p>
+</main>
+<script>
+const API = 'https://upcoming-colony-bottle-smithsonian.trycloudflare.com';
+const $ = id => document.getElementById(id);
+const store = { get: k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } }, set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch { } } };
+let pass = store.get('archivist-pass');
+let visitor = store.get('archivist-visitor');
+if (!/^[a-z0-9]{16}$/.test(visitor)) {
+  visitor = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => (b % 36).toString(36)).join('');
+  store.set('archivist-visitor', visitor);
+}
+
+function show() {
+  $('login').hidden = !!pass;
+  $('ask').hidden = $('out').hidden = !pass;
+  (pass ? $('q') : $('pass')).focus();
+}
+
+// Text only: links become links, nothing else is read as HTML.
+function fill(el, text) {
+  el.textContent = '';
+  let at = 0;
+  for (const m of text.matchAll(/https:\/\/[^\s)\]]+/g)) {
+    const url = m[0].replace(/[.,;:!?]+$/, '');
+    el.append(text.slice(at, m.index));
+    const a = document.createElement('a');
+    a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.textContent = new URL(url).hostname === location.hostname ? url.split('/').pop().replace(/\.html/, '').replace('#', ': ') || 'wiki' : new URL(url).hostname.replace(/^www\./, '');
+    el.append(a);
+    at = m.index + url.length;
+  }
+  el.append(text.slice(at));
+}
+
+$('login').addEventListener('submit', e => { e.preventDefault(); pass = $('pass').value.trim(); store.set('archivist-pass', pass); $('pass').value = ''; show(); });
+$('forget').addEventListener('click', () => { pass = ''; store.set('archivist-pass', ''); show(); });
+
+$('ask').addEventListener('submit', async e => {
+  e.preventDefault();
+  const question = $('q').value.trim();
+  if (!question || $('go').disabled) return;
+  const card = document.createElement('div'), q = document.createElement('div'), a = document.createElement('p'), m = document.createElement('p');
+  card.className = 'card'; q.className = 'q'; a.className = 'a'; m.className = 'meta';
+  q.textContent = question;
+  a.textContent = 'Looking through the archive…';
+  card.append(q, a, m);
+  $('log').prepend(card);
+  $('go').disabled = true;
+  const start = Date.now();
+  try {
+    const r = await fetch(API + '/ask', { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ password: pass, visitor, question, era: Number($('era').value) }) });
+    const o = await r.json();
+    if (r.status === 401) { pass = ''; store.set('archivist-pass', ''); }
+    fill(a, o.answer || o.note || o.error || 'No answer.');
+    if (o.answer) { m.textContent = Math.round((Date.now() - start) / 1000) + ' s · ' + o.model; $('q').value = ''; }
+  } catch {
+    a.textContent = "Can't reach the Archivist. The Minecraft server is probably off.";
+  }
+  $('go').disabled = false;
+  show();
+});
+show();
+</script>
+</body>
+</html>
