@@ -6,6 +6,7 @@
   <title>Monterasu Reborn</title>
   <meta name="description" content="Monterasu Reborn: a NeoForge 1.21.1 modpack. Download and install guide.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚙️</text></svg>">
+  <script src="/candlebird-header.js" defer></script>
   <style>
     :root {
       --bg: #f7f5f2; --card: #ffffff; --text: #1f1d1a; --muted: #6b665e; --border: #e4e0d9; --accent: #c2410c;
@@ -24,6 +25,9 @@
     .btn { display: inline-block; background: var(--accent); color: #fff; text-decoration: none; font-weight: 600;
            padding: 12px 20px; border-radius: 10px; }
     .btn:hover { filter: brightness(1.08); }
+    @media screen and (prefers-color-scheme: dark) { .btn { color: #1f1d1a; } }
+    .get { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .get .all { font-size: 0.85rem; }
     .meta { color: var(--muted); font-size: 0.92rem; }
     ol { padding-left: 1.3em; margin: 0; }
     ol li { margin: 6px 0; }
@@ -46,9 +50,12 @@
   <div class="card download">
     <div>
       <strong id="version">Latest version</strong>
-      <div class="meta" id="date">Minecraft 1.21.1 · NeoForge · about 150 MB</div>
+      <div class="meta" id="date">Minecraft 1.21.1 · NeoForge · about 180 MB</div>
     </div>
-    <a class="btn" href="https://github.com/Candlebird/monterasu-reborn/releases/latest/download/Monterasu-Reborn.zip">Download the pack</a>
+    <div class="get">
+      <a class="btn" id="download" href="https://github.com/Candlebird/monterasu-reborn/releases/latest/download/Monterasu-Reborn.zip">Download the pack</a>
+      <a class="all" href="https://github.com/Candlebird/monterasu-reborn/releases">All versions</a>
+    </div>
   </div>
   <p><a href="wiki/index.html"><strong>Open the Wiki &rarr;</strong></a> <span class="meta">Eras, machines and how to build them, turrets and sieges, research, trading and controls.</span></p>
   <p><a href="ask.html"><strong>Ask the Archivist &rarr;</strong></a> <span class="meta">Questions about the pack, answered by the running server. Needs a password.</span></p>
@@ -542,7 +549,9 @@
   fetch('https://api.github.com/repos/Candlebird/monterasu-reborn/releases/latest')
     .then(r => r.ok ? r.json() : Promise.reject(r.status))
     .then(rel => {
-      document.getElementById('version').textContent = 'Version ' + rel.tag_name.replace(/^v/, '');
+      const version = rel.tag_name.replace(/^v/, '');
+      document.getElementById('version').textContent = 'Version ' + version;
+      document.getElementById('download').textContent = 'Download version ' + version;
       const asset = (rel.assets || []).find(a => a.name === 'Monterasu-Reborn.zip');
       const size = asset ? ' · ' + Math.round(asset.size / 1e6) + ' MB' : '';
       document.getElementById('date').textContent = 'Released ' + new Date(rel.published_at).toLocaleDateString() + ' · Minecraft 1.21.1 · NeoForge' + size;
